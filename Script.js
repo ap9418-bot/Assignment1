@@ -1,121 +1,106 @@
-/* script.js
-   Single-page progressive reveal:
-   HOME visible initially.
-   QUESTION revealed on ENTER.
-   VIDEO revealed on YES.
-   INTERACTIVE is inside VIDEO (scroll down after "Continue").
-   GALLERY + ABOUT revealed after SUBMIT.
-   Users can scroll back up through revealed content, but cannot scroll
-   to hidden sections because hidden sections take no space.
-*/
-
 /* ----------------------------
    ELEMENT REFERENCES
----------------------------- */
+   ---------------------------- */
+/* I grabbed references to DOM elements so I can manipulate them later. */
 const homeSection = document.getElementById("home");
 const questionSection = document.getElementById("question");
 const videoSection = document.getElementById("video");
 const gallerySection = document.getElementById("gallery");
 const aboutSection = document.getElementById("about");
 
-const DESKTOP_BASELINE = 1200;
+const DESKTOP_BASELINE = 1200; // Used for scaling calculations
 
 const popupStage = document.getElementById("popupStage");
 
+/* Buttons */
 const enterBtn = document.getElementById("enterBtn");
 const yesBtn = document.getElementById("yesBtn");
 const procrastinateBtn = document.getElementById("procrastinateBtn");
 
+/* specific text elements for typewriter effect */
 const qTitle = document.getElementById("qTitle");
 const qSub = document.getElementById("qSub");
 const qButtons = document.getElementById("qButtons");
 
+/* TImer elements */
 const deadlineTimer = document.getElementById("deadlineTimer");
 const deadlineValue = document.getElementById("deadlineValue");
 
+/* Reflection section elements */
 const reflectionAnchor = document.getElementById("reflection");
 const reflectionSection = document.getElementById("reflection");
 const rTitle = document.getElementById("rTitle");
 const rSub = document.getElementById("rSub");
 const rForm = document.getElementById("rForm");
 
+/* Form interaction elements */
 const submitResponse = document.getElementById("submitResponse");
 const beforePrompt = document.getElementById("beforePrompt");
 const userResponse = document.getElementById("userResponse");
 
 /* ----------------------------
-   STATE
----------------------------- */
-let loopMode = false;                 // true after user clicks "Let me procrastinate" successfully
-let procrastinateDodgeCount = 0;      // 0 -> 1 -> 2, then click works
-let countdownInterval = null;         // timer interval id
-let remainingSeconds = 10 * 60;       // 10 minutes
-let slideIndex = 1;
+   STATE VARIABLES
+   ---------------------------- */
+let loopMode = false;                 // Tracks if the user is in the "procrastination" loop (timer active)
+let procrastinateDodgeCount = 0;      // Counts how many times the user tried to click "Procrastinate"
+let countdownInterval = null;         // Stores the ID of the timer interval so we can stop it later
+let remainingSeconds = 10 * 60;       // Initial time for the countdown (10 minutes)
+let slideIndex = 1;                   // Tracks the current slide in the gallery
 
-// --- NAV UNLOCK STATE  ---
-let videoUnlockedByNav = false;
-let galleryUnlockedByNav = false;
-let reflectionTypingInProgress = false;
+// Animation flags to ensure typing only happens once
+let questionTyped = false;
+let reflectionTyped = false;
 
-function unlockVideoFlow({ scrollTarget = "video" } = {}) {
-  // Reveal VIDEO + REFLECTION (same sections as YES/READY flow)
-  revealSection(videoSection);
-  revealSection(reflectionSection);
+/* =========================================================
+   SCROLL & ANIMATION OBSERVER
+   ========================================================= */
+const observerOptions = {
+  root: null, // use the viewport
+  threshold: 0.3 // trigger when 30% of the section is visible
+};
 
-  // Run the reflection typewriter once (so animation happens on first nav click too)
-  if (!videoUnlockedByNav && !reflectionTypingInProgress) {
-    videoUnlockedByNav = true;
-    reflectionTypingInProgress = true;
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      if (entry.target.id === "question" && !questionTyped) {
+        questionTyped = true;
+        startQuestionTyping();
+      }
+      if (entry.target.id === "reflection" && !reflectionTyped) {
+        reflectionTyped = true;
+        startReflectionTyping();
+      }
+    }
+  });
+}, observerOptions);
 
-    rForm.classList.add("hidden");
-    beforePrompt.classList.add("hidden");
-    beforePrompt.classList.remove("show");
+observer.observe(questionSection);
+observer.observe(reflectionSection);
 
-    // Only type if it's not already typed
-    const alreadyTyped = (rTitle.textContent || "").trim().length > 0;
-    const runTyping = alreadyTyped
-      ? Promise.resolve()
-      : typeWriter(rTitle, "Finish this sentence:", 40)
-        .then(() => typeWriter(rSub, "“I’ll start after I….”", 35));
-
-    runTyping.then(() => {
-      rForm.classList.remove("hidden");
-      reflectionTypingInProgress = false;
-
-      if (scrollTarget === "reflection") scrollToSection(reflectionSection);
-      else scrollToSection(videoSection);
+function startQuestionTyping() {
+  qButtons.classList.add("hidden");
+  typeWriter(qTitle, "Before you start…quick question:", 30)
+    .then(() => typeWriter(qSub, "Are you sure you’re ready to focus?", 25))
+    .then(() => {
+      qButtons.classList.remove("hidden"); // Show buttons after typing
     });
-
-    return; // prevent immediate scroll; we scroll after typing starts/finishes
-  }
-
-  // If already unlocked/typed, just scroll immediately
-  if (scrollTarget === "reflection") scrollToSection(reflectionSection);
-  else scrollToSection(videoSection);
 }
 
-function unlockGalleryFlow({ scrollTarget = "gallery" } = {}) {
-  revealSection(gallerySection);
-  revealSection(aboutSection);
+function startReflectionTyping() {
+  rForm.classList.add("hidden");
+  beforePrompt.classList.add("hidden");
+  beforePrompt.classList.remove("show");
 
-  if (!galleryUnlockedByNav) {
-    galleryUnlockedByNav = true;
-    // make sure slideshow is ready once gallery is visible
-    showSlides(slideIndex);
-  }
-
-  if (scrollTarget === "about") scrollToSection(aboutSection);
-  else scrollToSection(gallerySection);
+  typeWriter(rTitle, "Finish this sentence:", 40)
+    .then(() => typeWriter(rSub, "“I’ll start after I….”", 35))
+    .then(() => {
+      rForm.classList.remove("hidden");
+    });
 }
 
 /* =========================================================
-   HELPERS: reveal + scroll
+   HELPERS: scroll
    ========================================================= */
-function revealSection(sectionEl) {
-  if (!sectionEl) return;
-  sectionEl.classList.remove("hidden");
-}
-
 function scrollToSection(sectionEl) {
   if (!sectionEl) return;
   sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -124,19 +109,16 @@ function scrollToSection(sectionEl) {
 /* =========================================================
    POPUP IMAGES ON HOME
    IMPORTANT:
-   - Put your popup images inside: assets/popups/
-   - Update filenames + positions below
+   - The popups are images that scatter across the screen.
+   - I defined their position (x, y) and size (w) for both desktop and mobile.
    ========================================================= */
 const popupPlan = [
-  // Mobile layout: Stack vertically to form "Pro-Crast-Ination" + others
-  // Updated layout based on user request:
-  // 1. Terminal (Top Right)
-  // 2. PRO (Left Middle)
-  // 3. CRAST (Center)
-  // 4. INATION (Right Lower)
-  // 5. UPDATE (Left Bottom)
+  // Mobile layout: Stack vertically to form "Pro-Crast-Ination" 
+  // Desktop layout: Scattered collage style.
+
 
   { src: "Media/Website (7).png", x: 37, y: 36, z: 0, w: 350.3, mobile: { x: 20, y: 15, w: 280 } },
+
   { src: "Media/Website (4).png", x: 84, y: 41, z: 1, w: 389.3, mobile: { x: 85, y: 25, w: 180 } },
   { src: "Media/Website (4).png", x: 82, y: 39, z: 1, w: 389.3, mobile: { x: 82, y: 23, w: 180 } },
   { src: "Media/Website (4).png", x: 80, y: 37, z: 1, w: 389.3, mobile: { x: 79, y: 21, w: 180 } },
@@ -144,7 +126,6 @@ const popupPlan = [
 
   { src: "Media/Website (3).png", x: 20, y: 23, z: 2, w: 420, mobile: { x: 34, y: 30, w: 260 } },
 
-  // PRO - CRAST - INATION Cascade
   { src: "Media/Website.png", x: 19, y: 75, z: 3, w: 340, mobile: { x: 10, y: 87, w: 210 } },
   { src: "Media/Website.png", x: 20, y: 72, z: 3, w: 340, mobile: { x: 12, y: 82, w: 210 } },
   { src: "Media/Website.png", x: 21, y: 69, z: 3, w: 340, mobile: { x: 14, y: 77, w: 210 } },
@@ -154,6 +135,12 @@ const popupPlan = [
   { src: "Media/Website (2).png", x: 73, y: 72, z: 2, w: 520, mobile: { x: 67, y: 65, z: 10, w: 250 } }
 ];
 
+/* 
+   playPopups:
+   Iterates through popupPlan and creates <img> elements for each.
+   It handles responsive logic to position them correctly for mobile vs desktop.
+   Appearances are staggered using setTimeout.
+*/
 function playPopups() {
   popupStage.innerHTML = "";
   // Hide Enter while popups are appearing (especially if replaying)
@@ -167,23 +154,23 @@ function playPopups() {
     if (item.src.includes("Media/Website.png")) {
       img.classList.add("popup-start-working");
     }
-    img.alt = ""; // decorative
+    img.alt = "";
 
     img.style.zIndex = item.z;
 
     // --- RESPONSIVE POPUPS (Mobile/Vertical) ---
+    // I check window width to decide which coordinate set to use.
     const vw = window.innerWidth || 390;
     const isVertical = vw <= 900; // Expanded range to include tablets/vertical screens
 
     if (isVertical) {
       // Mobile Layout
-      // Check if we have specific mobile coords, else fallback to auto-scaling
       if (item.mobile) {
         img.style.left = `${item.mobile.x}%`;
         img.style.top = `${item.mobile.y}%`;
         img.style.width = `${item.mobile.w}px`;
       } else {
-        // Fallback scaling for items without explicit mobile config
+        // Fallback scaling for items without explicit mobile configuration.
         const scale = vw / 1200;
         if (item.w) {
           const scaled = item.w * scale;
@@ -197,8 +184,8 @@ function playPopups() {
         img.style.top = `${clamp(item.y, 12, 88)}%`;
       }
     } else {
-      // Desktop/tablet: EXACT original look (no scaling, no clamping)
-      // BUT: scale width if between 700 and 1200 to keep proportions
+      // Desktop/tablet: Use original coords
+      // Also scale width if between 700 and 1200 to keep proportions on smaller desktops
       img.style.left = `${item.x}%`;
       img.style.top = `${item.y}%`;
 
@@ -216,16 +203,15 @@ function playPopups() {
 
     popupStage.appendChild(img);
 
-    // Stagger each popup appearance
     setTimeout(() => {
       img.classList.add("show");
 
-      // If this is the last popup, reveal the Enter button
+      // After the last popup, reveal the Enter button
       if (index === popupPlan.length - 1) {
         setTimeout(() => {
           enterBtn.classList.remove("btn-hidden");
           enterBtn.classList.add("btn-visible");
-        }, 200); // small delay after the last popup
+        }, 200);
       }
     }, 220 * index);
   });
@@ -234,14 +220,16 @@ function playPopups() {
 /* =========================================================
    TIMER
    ========================================================= */
+/* Helper to format seconds into MM:SS string */
 function formatTime(totalSeconds) {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+/* Starts the 10-minute countdown */
 function startDeadlineTimer() {
-  if (countdownInterval) return;
+  if (countdownInterval) return; // Don't start if already running
 
   deadlineTimer.classList.remove("hidden");
   deadlineValue.textContent = formatTime(remainingSeconds);
@@ -258,22 +246,22 @@ function startDeadlineTimer() {
     }
 
     deadlineValue.textContent = formatTime(remainingSeconds);
-  }, 1000);
+  }, 1000); // Updates every 1 second
 }
 
 /* =========================================================
    PROCRASTINATE BUTTON DODGE
-   - moves twice, then click works
+   - Logic: The button moves away from the cursor the first 2 times.
+   - On the 3rd click, it actually works, but starts the timer and loops back to home.
    ========================================================= */
 function moveButtonSlightly(btn) {
-  // Only move sideways and slightly down, never up into the text
-  const dx = Math.floor(Math.random() * 160) - 80;  // -80..80
-  const dy = Math.floor(Math.random() * 30);        // 0..29 (down only)
+  const dx = Math.floor(Math.random() * 160) - 80;
+  const dy = Math.floor(Math.random() * 30);
   btn.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
 procrastinateBtn.addEventListener("click", (e) => {
-  // First two attempts: dodge
+  // First two attempts: dodge the click
   if (procrastinateDodgeCount < 2) {
     e.preventDefault();
     procrastinateDodgeCount += 1;
@@ -281,20 +269,27 @@ procrastinateBtn.addEventListener("click", (e) => {
     return;
   }
 
-  // Third attempt: works
+  // Third attempt: click succeeds
   loopMode = true;
+
+  // Game logic: Button changes to "READY" and timer starts
   enterBtn.textContent = "READY";
   startDeadlineTimer();
 
-  // Reset dodge state for next time
+  // Reset dodge motion for next time
   procrastinateDodgeCount = 0;
   procrastinateBtn.style.transform = "translate(0, 0)";
 
-  // Return to HOME and replay popups
+  // Return to HOME and replay popups (The Loop)
   scrollToSection(homeSection);
   playPopups();
 });
 
+/* 
+   typeWriter:
+   A utility function that simulates typing text character by character.
+   Returns a Promise so I can do some actions after typing finishes.
+*/
 function typeWriter(el, text, speed = 50) {
   return new Promise((resolve) => {
     el.textContent = "";
@@ -309,102 +304,62 @@ function typeWriter(el, text, speed = 50) {
     }, speed);
   });
 }
+
 /* =========================================================
-   BUTTON FLOW (progressive reveal)
+   BUTTON FLOW
    ========================================================= */
 
+/* ENTER button click handler */
 enterBtn.addEventListener("click", () => {
-  // READY jumps straight to VIDEO
+  // If the button says "READY", it jumps straight to the video content
   if (enterBtn.textContent.trim().toUpperCase() === "READY") {
-    revealSection(videoSection);
-    revealSection(reflectionSection);
+    // Just scroll to video, animation handled by observer if needed
     scrollToSection(videoSection);
-
-    rForm.classList.add("hidden");
-    beforePrompt.classList.add("hidden");
-    beforePrompt.classList.remove("show");
-
-    typeWriter(rTitle, "Finish this sentence:", 55)
-      .then(() => typeWriter(rSub, "“I’ll start after I….”", 50))
-      .then(() => {
-        rForm.classList.remove("hidden");
-      });
-
     return;
   }
 
   procrastinateDodgeCount = 0;
   procrastinateBtn.style.transform = "translate(0, 0)";
-
-  revealSection(questionSection);
   scrollToSection(questionSection);
-
-  qButtons.classList.add("hidden");
-  typeWriter(qTitle, "Before you start…quick question:", 30)
-    .then(() => typeWriter(qSub, "Are you sure you’re ready to focus?", 25))
-    .then(() => {
-      qButtons.classList.remove("hidden");
-    });
 });
 
 yesBtn.addEventListener("click", () => {
-  revealSection(videoSection);
-  revealSection(reflectionSection);
   scrollToSection(videoSection);
-
-  rForm.classList.add("hidden");
-  beforePrompt.classList.add("hidden");
-  beforePrompt.classList.remove("show");
-
-  typeWriter(rTitle, "Finish this sentence:", 40)
-    .then(() => typeWriter(rSub, "“I’ll start after I….”", 35))
-    .then(() => {
-      rForm.classList.remove("hidden");
-    });
-
   userResponse.value = "";
 });
 
 submitResponse.addEventListener("click", () => {
-  // Capture response
+
   const responseText = userResponse.value;
 
-  // --- GOOGLE FORM SUBMISSION (Hidden Iframe Method) ---
-  // Using a hidden form + iframe is more reliable than fetch for Google Forms
-  // because it sends cookies (needed if form requires login) and handles CORS better.
-
+  // --- GOOGLE FORM SUBMISSION ---
   const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd7g9VMx0kpN7xX7DGuRp-rlvz_vQJ8OJusVXAJajU0So7UwQ/formResponse";
   const GOOGLE_ENTRY_ID = "entry.1653203060";
 
   if (responseText.trim() !== "") {
-    // 1. Create a unique iframe name
+
     const iframeName = "hidden_iframe_" + Date.now();
 
-    // 2. Create the hidden iframe
     const iframe = document.createElement("iframe");
     iframe.name = iframeName;
     iframe.style.display = "none";
     document.body.appendChild(iframe);
 
-    // 3. Create a form targeting the iframe
     const form = document.createElement("form");
     form.action = GOOGLE_FORM_URL;
     form.method = "POST";
     form.target = iframeName;
     form.style.display = "none";
 
-    // 4. Add the input field
     const input = document.createElement("input");
     input.type = "hidden";
     input.name = GOOGLE_ENTRY_ID;
     input.value = responseText;
     form.appendChild(input);
 
-    // 5. Append form, submit, then clean up
     document.body.appendChild(form);
     form.submit();
 
-    // Cleaning up DOM elements after a delay
     setTimeout(() => {
       document.body.removeChild(form);
       document.body.removeChild(iframe);
@@ -417,52 +372,28 @@ submitResponse.addEventListener("click", () => {
     beforePrompt.classList.add("show");
   });
 
-  revealSection(gallerySection);
-  revealSection(aboutSection);
+  // Scroll to gallery
+  scrollToSection(gallerySection);
 
-  // ensure slideshow is displayed now that gallery exists
+  // ensures slideshow is displayed
   showSlides(slideIndex);
 });
 
 /* =========================================================
-   NAVIGATION:
-   - If section is hidden, send user to home (so they can't jump ahead).
-   - If section is revealed, scroll to it.
+   NAVIGATION HANDLER:
    ========================================================= */
 function initNav() {
   document.querySelectorAll(".nav-link").forEach(link => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const id = link.getAttribute("data-nav");
-
-      if (id === "home") {
-        scrollToSection(homeSection);
-        return;
-      }
-
-      if (id === "video") {
-        unlockVideoFlow({ scrollTarget: "video" });
-        return;
-      }
-
-      if (id === "reflection") {
-        unlockVideoFlow({ scrollTarget: "reflection" });
-        return;
-      }
-
-      if (id === "gallery") {
-        unlockGalleryFlow({ scrollTarget: "gallery" });
-        return;
-      }
-
-      if (id === "about") {
-        unlockGalleryFlow({ scrollTarget: "about" });
-        return;
-      }
-
-      // fallback (shouldn't happen)
       const section = document.getElementById(id);
       if (section) scrollToSection(section);
+
+      // If jumping straight to gallery/about, ensure slides are ready
+      if (id === "gallery" || id === "about") {
+        showSlides(slideIndex);
+      }
     });
   });
 }
@@ -478,7 +409,6 @@ function initActiveNav() {
   }
 
   const obs = new IntersectionObserver((entries) => {
-    // pick the most visible section
     const visible = entries
       .filter(e => e.isIntersecting)
       .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -488,7 +418,6 @@ function initActiveNav() {
 
   sections.forEach(sec => obs.observe(sec));
 
-  // default on load
   setActive("home");
 }
 
@@ -541,8 +470,6 @@ function initScrollLinks() {
     btn.addEventListener("click", () => {
       const targetId = btn.getAttribute("data-target");
       const target = document.getElementById(targetId);
-
-      // If the target is still hidden (locked), do nothing
       if (!target || target.classList.contains("hidden")) return;
 
       scrollToSection(target);
