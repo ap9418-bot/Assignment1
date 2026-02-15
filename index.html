@@ -6,18 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Assignment 1</title>
 
-  <!-- Google Fonts: Press Start 2P + Pixelify Sans -->
+  <!-- Importing Google Fonts: 'Press Start 2P' and 'Pixelify Sans' -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap"
     rel="stylesheet">
 
+  <!-- Link to the external CSS stylesheet that handles the visual styling of the website -->
   <link rel="stylesheet" href="Style.css" />
 </head>
 
 <body>
-  <!-- Fixed top bar: nav + timer -->
+  <!-- Fixed top navigation bar. It stays at the top of the viewport even when scrolling. -->
   <header class="topbar">
+    <!-- Navigation links to jump to different sections of the page -->
     <nav class="nav">
       <a href="#home" class="nav-link" data-nav="home">HOME</a>
       <a href="#video" class="nav-link" data-nav="video">VIDEO</a>
@@ -26,7 +28,8 @@
       <a href="#about" class="nav-link" data-nav="about">ABOUT</a>
     </nav>
 
-    <!-- Timer appears only if user enters procrastination loop -->
+    <!-- Timer Display: This is initially hidden (.hidden) and only appears if the user chooses to "Procrastinate".
+         It is basically used as a visual countdown to add pressure on the user. -->
     <div id="deadlineTimer" class="deadline-timer hidden" aria-live="polite">
       <img src="Media/Hourglass.svg" alt="Timer" class="timer-icon timer-svg" />
       Deadline: <span id="deadlineValue">10:00</span>
@@ -36,11 +39,14 @@
 
   <main>
     <!-- ===================== -->
-    <!-- HOME / LANDING         -->
+    <!-- HOME / LANDING SECTION -->
     <!-- ===================== -->
+    <!-- This section is the first thing the user sees. It contains the popup animations. -->
     <section id="home" class="section section-home">
-      <!-- Popup stage (images put by JS) -->
+      <!-- Container for the popup images that will be added by JavaScript -->
       <div class="popup-stage" id="popupStage" aria-hidden="true"></div>
+
+      <!-- The ENTER button, initially hidden, revealed after popups finish -->
       <div class="home-center">
         <button id="enterBtn" class="btn btn-primary btn-hidden">ENTER</button>
       </div>
@@ -48,13 +54,16 @@
     </section>
 
     <!-- ===================== -->
-    <!-- QUESTION (revealed on ENTER) -->
+    <!-- QUESTION SECTION       -->
     <!-- ===================== -->
-    <section id="question" class="section section-question hidden">
+    <!-- Revealed when the user clicks ENTER. Asks them if they are ready to work. -->
+    <section id="question" class="section section-question">
       <div class="question-wrap">
+        <!-- Typewriter effect in JS -->
         <h2 id="qTitle" class="q-title"></h2>
         <p id="qSub" class="q-sub"></p>
 
+        <!-- Button choices: YES proceeds to video, PROCRASTINATE triggers the dodge motion. -->
         <div id="qButtons" class="button-row hidden">
           <button id="yesBtn" class="btn btn-primary">YES!!!</button>
           <button id="procrastinateBtn" class="btn btn-secondary">LET ME PROCRASTINATE</button>
@@ -62,16 +71,18 @@
       </div>
     </section>
     <!-- ===================== -->
-    <!-- VIDEO (revealed on YES) -->
+    <!-- VIDEO SECTION          -->
     <!-- ===================== -->
-    <section id="video" class="section section-video hidden">
+    <!-- Revealed when the user clicks YES or after the procrastination loop. -->
+    <section id="video" class="section section-video">
       <div class="video-wrap">
 
-        <!-- Replace FILE_ID with your Google Drive file id -->
+        <!-- Embedded Google Drive video preview. -->
         <div class="video-frame">
           <iframe src="https://drive.google.com/file/d/1soE3d2UCugOtNaM5B5By978lhQDDnJhy/preview" width="1280"
             height="720" allow="autoplay" allowfullscreen></iframe>
         </div>
+        <!-- Visual cue to scroll down to the reflection section, ensures that it is a continous website. -->
         <div class="scroll-cue" aria-hidden="true">
           ↓
         </div>
@@ -79,19 +90,23 @@
     </section>
 
     <!-- ===================== -->
-    <!-- INTERACTIVE (reflection) -->
+    <!-- REFLECTION SECTION     -->
     <!-- ===================== -->
+    <!-- Allows the user to input their thoughts. -->
     <section id="reflection" class="section section-reflection">
       <div class="reflection-center">
+        <!-- Title and subtitle are typed out by JS -->
         <h2 id="rTitle" class="r-title"></h2>
         <p id="rSub" class="r-sub"></p>
 
+        <!-- Form for user input. Initially hidden until typing finishes. -->
         <div id="rForm" class="reflection-form hidden">
           <label class="sr-only" for="userResponse">Type your response here</label>
           <input id="userResponse" class="input input-pixel" type="text" placeholder="Type your response here"
             maxlength="200" />
           <button id="submitResponse" class="btn btn-primary">SUBMIT</button>
 
+          <!-- Prompt that appears after submission to provoke thought -->
           <p id="beforePrompt" class="realization hidden">
             <span class="emph">What if you start before?</span>
             <button class="scroll-cue scroll-link" data-target="about" aria-label="Scroll to About">↓</button>
@@ -101,14 +116,17 @@
     </section>
 
     <!-- ===================== -->
-    <!-- GALLERY (revealed after SUBMIT) -->
+    <!-- GALLERY SECTION        -->
     <!-- ===================== -->
-    <section id="gallery" class="section section-gallery hidden">
+    <!-- Revealed after the user submits their reflection. Shows study spots on campus to get them to start studying. -->
+    <section id="gallery" class="section section-gallery">
       <div class="gallery-slideshow-wrap">
         <p class="panel-text gallery-heading">Here are some study spots to get you started:</p>
 
+        <!-- Slideshow Container: Holds the slides and navigation controls -->
         <div class="slideshow-container">
 
+          <!-- Individual Slides: Each contains a number and an image -->
           <!-- Slide 1 -->
           <div class="mySlides fade">
             <div class="numbertext">1 / 8</div>
@@ -157,29 +175,33 @@
             <img src="Media/Study 8.png" alt="Dorm Floor Lounges, Highline" />
           </div>
 
+          <!-- Navigation buttons (right and left arrows) for the slideshow -->
           <a class="prev" id="prevSlide">&lt;</a>
           <a class="next" id="nextSlide">&gt;</a>
 
-
+          <!-- Caption container where the alt text of the image is displayed -->
           <div class="caption-container">
             <p id="caption"></p>
           </div>
         </div>
 
-        <!-- Arrow to About -->
+        <!-- Arrow button to scroll down to the ABOUT section -->
         <button class="scroll-cue scroll-link" data-target="about" aria-label="Scroll to About">↓</button>
       </div>
     </section>
 
     <!-- ===================== -->
-    <!-- ABOUT (revealed after SUBMIT) -->
+    <!-- ABOUT SECTION          -->
     <!-- ===================== -->
-    <section id="about" class="section section-about hidden">
+    <!-- Final section containing my story and photo. -->
+    <section id="about" class="section section-about">
       <div class="about-layout">
+        <!-- Profile photo container -->
         <div class="about-photo">
           <img src="Media/My photo.png" alt="Your photo" />
         </div>
 
+        <!-- Text content for the story -->
         <div class="about-text">
           <h2 class="about-title">MY STORY</h2>
           <p class="about-description">
@@ -191,20 +213,21 @@
             Like most students, I’ve had my fair share of procrastination. This website came out of that very habit. I
             wanted to explore procrastination not as a flaw, but as something almost everyone experiences and often
             struggles with silently.
-
+            <br><br>
             Through this project, I hope people recognize their own patterns, pause for a moment, and maybe rethink how
             they use their time. Procrastination is normal, but so is learning how to work around it. And if this page
             nudges you to start that assignment a little earlier than planned, then it’s already done its job.
           </p>
         </div>
       </div>
+      <!-- "Back to Top" button to easily return to the start of the website -->
       <button id="backToTop" class="back-to-top" aria-label="Back to top">
         ↑ Back to Top ↑
       </button>
 
     </section>
   </main>
-
+  <!-- Link to the JavaScript file that contains all the functionality. -->
   <script src="Script.js"></script>
 </body>
 
