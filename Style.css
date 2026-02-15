@@ -1,15 +1,18 @@
-/* styles.css */
-
 /* =========================
    THEME VARIABLES
    ========================= */
+/* CSS Variables allow us to define colors once and reuse them throughout the stylesheet. */
 :root {
   --ink: #F4F2F3;
-  /* off-white text */
+  /* off-white text color used for contrast against dark backgrounds */
   --shadow: rgba(0, 0, 0, 0.35);
+  /* consistent shadow color for depth */
 }
 
-/* Reset / base */
+/* =========================
+   RESET & BASE STYLES
+   ========================= */
+/* Box-sizing: border-box ensures padding and border are included in the element's total width and height. */
 * {
   box-sizing: border-box;
 }
@@ -20,14 +23,15 @@ body {
   margin: 0;
   padding: 0;
 
-  /* Background moved to body::before for better mobile support */
   background-color: #2b0c0d;
   /* Fallback dark red */
 
   color: var(--ink);
+  /* Sets the default text color using our variable */
 }
 
 body {
+  /* Main font family for the site: 'Pixelify Sans' gives a pixelated aesthetic. */
   font-family: "Pixelify Sans", system-ui, sans-serif;
   overflow-x: hidden;
 }
@@ -53,18 +57,22 @@ body {
 /* =========================
    TOP BAR / NAV + TIMER
    ========================= */
+
 .topbar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 50;
+  /* High z-index ensures it stays on top of other content */
   padding: 14px 18px;
   display: flex;
+  /* Flexbox is used to align the nav and the timer side-by-side */
   justify-content: space-between;
   align-items: center;
   background: rgba(0, 0, 0, 0.15);
   backdrop-filter: blur(6px);
+  /* Adds a glass-morphism effect (blurring the background behind the bar) */
 }
 
 .nav {
@@ -90,28 +98,31 @@ body {
   color: #8b0015;
 }
 
+/* Styles for the "active" state of a link (when the user is scrolling through that section) */
 .nav-link.active {
   background: #f4f2f3;
-  /* off-white */
+  /* off-white background */
   color: #8b0015;
-  /* your red */
+  /* dark red text for contrast */
   opacity: 1;
   text-decoration: none;
 }
 
+/* The timer that appears when "Procrastinate" is chosen. It is styled using bright red to show urgency. */
 .deadline-timer {
   font-family: "Press Start 2P", monospace;
+  /* Retro font */
   font-size: 18px;
-  /* bigger */
   font-weight: 800;
-  /* bolder */
   padding: 10px 12px;
   border: 3px solid #f80d0d;
-  /* bright red */
+  /* bright red border */
   color: #f92020;
   /* bright red text */
   background: rgb(0, 0, 0);
+  /* Black background */
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.667);
+  /* Retro hard shadow */
   position: fixed;
   top: 16px;
   right: 16px;
@@ -138,15 +149,15 @@ body {
    ========================= */
 .section {
   min-height: 100vh;
+  /* Ensures each section takes up at least the full height of the viewport */
   padding: 92px 18px 60px;
-  /* account for fixed topbar */
+  /* Top padding accounts for the fixed topbar so content isn't hidden behind it */
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
 }
 
-/* ===== Reflection (full page, no box) ===== */
 .section-reflection {
   align-items: flex-start;
 }
@@ -164,7 +175,6 @@ body {
   line-height: 1.6;
   margin: 0 0 18px;
   min-height: 56px;
-  /* prevents jump during typing */
 }
 
 .r-sub {
@@ -184,69 +194,39 @@ body {
 /* =========================
    QUICK QUESTION PAGE
    ========================= */
-
-.section-question .panel-title {
-  font-size: 25px;
-  line-height: 1.7;
-}
-
-.section-question .panel-text {
-  font-size: 25px;
-  /* was ~22px */
-  line-height: 1.4;
-}
-
-.section-question .btn {
-  font-size: 12px;
-  padding: 12px 15px;
-}
-
-.section-question {
-  align-items: center;
-}
-
-.section-question .pixel-panel {
-  max-width: 1500px;
-}
-
-/* ===== Quick Question (no box) ===== */
 .section-question {
   align-items: flex-start;
 }
 
 .question-wrap {
   margin-top: 120px;
-  /* pushes question higher on the page */
   max-width: 1500px;
   width: 100%;
   text-align: center;
 }
 
-/* Typewriter text */
+/* Typewriter text styling */
 .q-title {
   font-family: "Press Start 2P", monospace;
   font-size: 37px;
-  /* your main size */
   line-height: 1.6;
   margin: 0 0 12px;
   min-height: 40px;
-  /* prevents layout jump while typing */
 }
 
 .q-sub {
   font-size: 35px;
-  /* 5 points less than q-title */
   line-height: 1.4;
   margin: 0 0 26px;
   min-height: 34px;
 }
 
-/* Buttons appear after typing */
+/* Buttons appear after typing to ensure a smooth transition. */
 #qButtons {
   justify-content: center;
 }
 
-/* Keeps the dodge button constrained within button area */
+/* Keeps the dodge button constrained within button area so that it doesn't overlap with the question itself. */
 #qButtons {
   position: relative;
   min-height: 80px;
@@ -263,25 +243,24 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* images are decorative */
 }
 
+/* Individual popup image style */
 .popup-img {
   position: absolute;
   width: min(320px, 60vw);
   max-width: 1000px;
   transform: translate(-50%, -50%) translateY(18px) scale(0.98);
   opacity: 0;
+  /* shadow on the popups for design purposes. */
   filter: drop-shadow(10px 12px 0 rgba(0, 0, 0, 0.35));
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
-/* flip the shadow direction */
 .popup-start-working {
   filter: drop-shadow(-8px 12px 0 rgba(0, 0, 0, 0.569));
   border: #1b0105;
 }
-
 
 .popup-img.show {
   opacity: 1;
@@ -294,7 +273,6 @@ body {
   top: 57%;
   transform: translate(-50%, -50%);
   z-index: 50;
-  /* Ensure on top of popups */
   text-align: center;
   max-width: 360px;
   padding: 12px;
@@ -303,7 +281,6 @@ body {
 @media (max-width: 900px) {
   .home-center {
     top: 68%;
-    /* Move button slightly higher to overlap with the popup stack (CRAST) */
   }
 }
 
@@ -365,6 +342,7 @@ body {
   align-items: center;
 }
 
+/* Base button style */
 .btn {
   font-family: "Press Start 2P", monospace;
   font-size: 12px;
@@ -387,7 +365,7 @@ body {
   transition: opacity 200ms ease, transform 200ms ease;
 }
 
-/* When revealed */
+/* the style when it is revealed. */
 .btn-visible {
   opacity: 1;
   pointer-events: auto;
@@ -400,8 +378,8 @@ body {
 }
 
 #enterBtn {
+  /* position of the button when it appears */
   margin-top: 92px;
-  /* push it down */
 }
 
 
@@ -423,7 +401,6 @@ body {
 
 #procrastinateBtn {
   position: relative;
-  /* JS moves it */
 }
 
 /* =========================
@@ -448,6 +425,7 @@ body {
 /* =========================
    VIDEO + REFLECTION
    ========================= */
+/* Blue background for the Video section */
 #video {
   background-image: url("Media/Website copy 1.png");
   background-size: cover;
@@ -472,9 +450,11 @@ body {
   margin: 0 0 14px;
 }
 
+/* The container for the video iframe */
 .video-frame {
   width: 100%;
   aspect-ratio: 16 / 9;
+  /* Maintains a standard widescreen video ratio- ensures it is not full screen, so you can still see the background. */
   border: 3px solid var(--ink);
   box-shadow: 10px 10px 0 var(--shadow);
   overflow: hidden;
@@ -549,7 +529,6 @@ body {
    GALLERY
    ========================= */
 
-/* ===== Slideshow Gallery (theme matched) ===== */
 .gallery-slideshow-wrap {
   width: min(1500px, 96vw);
   text-align: center;
@@ -586,8 +565,8 @@ body {
 .slideshow-container {
   position: relative;
   margin: 0 auto;
+  /* Gallery is not full-page */
   width: min(860px, 92vw);
-  /* keeps the gallery from being full-page */
   border: 3px solid var(--ink);
   box-shadow: 10px 10px 0 var(--shadow);
   background: rgba(0, 0, 0, 0.18);
@@ -607,7 +586,6 @@ body {
   display: block;
 }
 
-/* Number text */
 .numbertext {
   position: absolute;
   top: 10px;
@@ -619,7 +597,7 @@ body {
   border: 2px solid var(--ink);
 }
 
-/* Next/Prev buttons */
+/* Design for Next/Prev buttons for slideshow */
 .prev,
 .next {
   cursor: pointer;
@@ -636,9 +614,7 @@ body {
   border: 2px solid #ffffff;
   user-select: none;
   z-index: 10;
-  /* stays above slides/images */
   opacity: 1;
-  /* ensures visible */
 }
 
 .prev:hover,
@@ -656,7 +632,7 @@ body {
 }
 
 
-/* Caption */
+/* Caption style */
 .caption-container {
   background: rgba(0, 0, 0, 0.65);
   border-top: 2px solid var(--ink);
@@ -668,7 +644,6 @@ body {
   font-size: 18px;
 }
 
-/* Thumbnails row */
 .thumb-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -694,7 +669,6 @@ body {
   border-color: var(--ink);
 }
 
-/* Optional fade animation */
 .fade {
   animation: fadeIn 250ms ease;
 }
@@ -752,6 +726,7 @@ body {
   text-align: justify;
 }
 
+/* The photo container in About section */
 .about-photo {
   border: 3px solid var(--ink);
   box-shadow: 10px 10px 0 var(--shadow);
@@ -926,7 +901,6 @@ body {
     position: static;
     margin-top: 10px;
     margin-left: auto;
-    /* Push to right if in flex column, or just center it */
     align-self: center;
   }
 
@@ -946,7 +920,7 @@ body {
     }
   }
 
-  /* If timer appears, don't let it overlap everything */
+  /* If timer appears, it should not overlap everything */
   .deadline-timer {
     position: static;
     box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
@@ -954,10 +928,8 @@ body {
 
   .section {
     padding: 130px 14px 52px;
-    /* more space for wrapped nav */
   }
 
-  /* Tighten some UI sizing */
   .btn {
     padding: 11px 12px;
     font-size: 11px;
@@ -979,11 +951,10 @@ body {
 
   .thumb-row {
     grid-template-columns: repeat(2, 1fr);
-    /* 4 across is too tight on phones */
   }
 }
 
-/* Very small phones */
+/* For very small phone screens */
 @media (max-width: 420px) {
   .section {
     padding: 140px 12px 48px;
@@ -994,24 +965,20 @@ body {
   }
 }
 
-/* --- iOS/phone background fix (prevents "white page" issues) --- */
 @media (max-width: 700px) {
 
   html,
   body {
     background-attachment: scroll;
-    /* iOS Safari hates fixed backgrounds */
     background-position: center;
     background-size: cover;
   }
 
-  /* Ensure every section stays transparent so the background shows through */
   .section {
     background: transparent;
   }
 }
 
-/* Mobile Background Fix: Use pseudo-element to ensure it stays fixed */
 body::before {
   content: "";
   position: fixed;
@@ -1021,17 +988,14 @@ body::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  /* This ensures the red background is always there behind everything */
 }
 
-/* Ensure sections that need Blue background cover the Red one */
 #video,
 #gallery {
   background-image: url("Media/Website copy 1.png");
   background-size: cover;
   background-position: center;
   background-attachment: scroll;
-  /* Reset to scroll on mobile if needed */
   position: relative;
   z-index: 1;
 }
@@ -1063,7 +1027,6 @@ body::before {
 @media (max-width: 860px) {
   .about-layout {
     grid-template-columns: 1fr;
-    /* already exists, but we improve the layout */
     justify-items: center;
     gap: 18px;
   }
@@ -1082,6 +1045,5 @@ body::before {
   .about-description {
     max-width: none;
     text-align: center;
-    /* you asked for center aligned text */
   }
 }
