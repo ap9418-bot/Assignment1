@@ -372,8 +372,8 @@ submitResponse.addEventListener("click", () => {
     beforePrompt.classList.add("show");
   });
 
-  // Scroll to gallery
-  scrollToSection(gallerySection);
+  // Scroll to gallery REMOVED to let text appear
+  // scrollToSection(gallerySection);
 
   // ensures slideshow is displayed
   showSlides(slideIndex);
